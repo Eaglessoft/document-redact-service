@@ -17,7 +17,7 @@
     <maven.compiler.release>25</maven.compiler.release>
 
     <!-- ph-redact version -->
-    <ph-redact.version>1.1.0</ph-redact.version>
+    <ph-redact.version>2.0.0</ph-redact.version>
 
     <!-- Servlet API -->
     <servlet-api.version>6.1.0</servlet-api.version>
