@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Stays ahead of every <link>: the preload scanner starts fetching those
+         during parsing, and a <base> that lands after them can lose the race.
+         The servlet does a global String.replace, so this token must appear
+         exactly once in the file. -->
+    <base href="__APP_BASE_HREF__">
+
+    <!-- Primary Meta Tags -->
+    <title>e-Document Anonymizer | Docnaut Tools</title>
+    <meta name="title" content="e-Document Anonymizer | Docnaut Tools">
+    <meta name="description" content="Anonymize a UBL or CII e-document before you share it: names, identifiers, addresses, contact and bank details are replaced. Nothing you upload is stored or logged.">
+    <meta name="keywords" content="e-document anonymization, e-invoice anonymization, UBL, CII, GDPR, Peppol, invoice redaction, test data">
+    <meta name="author" content="Docnaut">
+    <meta name="robots" content="index, follow">
+    <meta name="language" content="English">
+    <link rel="canonical" href="https://tools.docnaut.com/e-document-anonymizer/">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://tools.docnaut.com/e-document-anonymizer/">
+    <meta property="og:title" content="e-Document Anonymizer | Docnaut Tools">
+    <meta property="og:description" content="Anonymize a UBL or CII e-document before you share it. Nothing you upload is stored or logged.">
+    <!-- PNG at 1200x630 on the portal origin: the platforms crop to ~2:1 and
+         LinkedIn does not read WebP. -->
+    <meta property="og:image" content="https://tools.docnaut.com/sources/og-cover.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Docnaut">
+    <meta property="og:site_name" content="Docnaut">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://tools.docnaut.com/e-document-anonymizer/">
+    <meta property="twitter:title" content="e-Document Anonymizer | Docnaut Tools">
+    <meta property="twitter:description" content="Anonymize a UBL or CII e-document before you share it.">
+    <meta property="twitter:image" content="https://tools.docnaut.com/sources/og-cover.png">
+    <meta property="twitter:image:alt" content="Docnaut">
+
+    <!-- Favicon. No manifest link: the portal's site.webmanifest is scoped to
+         "/" and already covers this origin, and linking it from a sub-path
+         would offer the portal for install rather than this page. -->
+    <link rel="icon" type="image/png" sizes="32x32" href="sources/icon-32.png?v=1.0.0">
+    <link rel="icon" type="image/png" sizes="192x192" href="sources/icon-192.png?v=1.0.0">
+    <link rel="apple-touch-icon" href="sources/apple-touch-icon.png?v=1.0.0">
+
+    <meta name="theme-color" content="#f1f5fd" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0e1526" media="(prefers-color-scheme: dark)">
+
+    <script>/* applied before first paint so a stored choice never flashes the other theme */
+(function(){try{var t=localStorage.getItem("dn-theme");
+if(t!=="dark"&&t!=="light")return;
+document.documentElement.setAttribute("data-theme",t);
+/* the two metas above are keyed to the OS, which an explicit choice overrides.
+   Give BOTH the chosen colour so whichever one matches reports the right one. */
+var c=t==="dark"?"#0e1526":"#f1f5fd",m=document.querySelectorAll('meta[name="theme-color"]');
+for(var i=0;i<m.length;i++)m[i].setAttribute("content",c);}catch(e){}})();</script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="tools-theme.css?v=3494670425">
+    <link rel="stylesheet" href="styles.css?v=1.0.2">
+</head>
+<body class="tool-page">
+    <header class="site-hdr">
+        <div class="wrap">
+            <a class="brand" href="/">
+                <img class="logo-l" src="sources/docnaut_logo.webp" alt="Docnaut" width="1200" height="236">
+                <img class="logo-d" src="sources/docnaut_light_logo.webp" alt="Docnaut" width="1200" height="236">
+                <span class="tag">Tools</span>
+            </a>
+            <div class="hdr-right">
+                <nav aria-label="Docnaut"><ul class="hnav">
+                    <li class="out-li"><a class="out" href="https://www.docnaut.com/" target="_blank" rel="noopener noreferrer">docnaut.com <svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></li>
+                </ul></nav>
+                <button class="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">
+                    <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.4A8.4 8.4 0 1 1 9.6 4a6.8 6.8 0 0 0 10.4 10.4z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero hero-tool">
+      <div class="wrap">
+        <span class="kicker"><span class="bar"></span>UBL &middot; CII</span>
+        <h1>e-Document <em>Anonymizer</em></h1>
+      </div>
+    </section>
+
+    <main class="tool-main wrap-work">
+        <!-- Everything below is the working surface app.js binds to by id and
+             class. Do not rename anything in here. -->
+        <div class="upload-section">
+            <!-- autocomplete="off": a restored tab or file would not match what app.js shows. -->
+            <form id="anonymizeForm" autocomplete="off">
+                <div class="input-method-selector">
+                    <label class="method-tab active" for="fileMethod">
+                        <input type="radio" name="inputMethod" value="file" id="fileMethod" checked>
+                        <span class="method-tab-content">
+                            <span aria-hidden="true">📤</span>
+                            <span>Upload File</span>
+                        </span>
+                    </label>
+                    <label class="method-tab" for="pasteMethod">
+                        <input type="radio" name="inputMethod" value="paste" id="pasteMethod">
+                        <span class="method-tab-content">
+                            <span aria-hidden="true">📋</span>
+                            <span>Paste Content</span>
+                        </span>
+                    </label>
+                </div>
+
+                <div id="fileUploadGroup">
+                    <label for="fileInput" class="file-label">
+                        <span class="file-icon" aria-hidden="true">📄</span>
+                        <span class="file-text" id="fileText">Select XML file</span>
+                        <input type="file" id="fileInput" accept=".xml">
+                    </label>
+                </div>
+
+                <div id="pasteContentGroup" class="is-hidden">
+                    <div class="textarea-wrapper">
+                        <div class="line-numbers" id="lineNumbers" aria-hidden="true"></div>
+                        <div class="editor-surface">
+                            <pre class="paste-highlight" id="pasteHighlight" aria-hidden="true"></pre>
+                            <textarea id="pasteContent" class="paste-textarea"
+                                      aria-label="XML document" aria-required="true"
+                                      placeholder="Paste your UBL or CII XML here..."
+                                      spellcheck="false" autocomplete="off"
+                                      autocapitalize="off" autocorrect="off"
+                                      wrap="off"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" id="submitBtn" class="btn-primary" disabled>
+                    <span class="btn-text">Anonymize</span>
+                    <span class="btn-loader is-hidden" aria-hidden="true">⏳</span>
+                </button>
+
+                <ul class="meta">
+                    <li><span class="d"></span>Processed in memory</li>
+                    <li><span class="d"></span>Never stored</li>
+                    <li><span class="d"></span>Never logged</li>
+                </ul>
+
+                <p class="help-text">Not anonymized: SBDH and XHE envelopes, digital signatures, and the ID of a UBL document inside an envelope.</p>
+            </form>
+        </div>
+
+        <div id="resultSection" class="result-section is-hidden">
+            <section class="result-panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">Anonymized Document</h2>
+                    <div class="panel-actions">
+                        <button type="button" class="panel-button" id="downloadBtn">Download XML</button>
+                        <button type="button" class="copy-button" id="copyBtn" aria-label="Copy XML">
+                            <span class="copy-icon" aria-hidden="true"></span>
+                            <svg class="copy-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>
+                            <!-- role=status: the tick is invisible to a screen reader. -->
+                            <span id="copyTooltip" class="copy-tooltip" role="status">Copy</span>
+                        </button>
+                    </div>
+                </div>
+                <!-- tabindex: the viewer scrolls on its own, and Safari only scrolls it by keyboard once it can take focus. -->
+                <pre class="xml-viewer" id="resultXml" tabindex="0" role="region" aria-label="Anonymized XML"></pre>
+            </section>
+        </div>
+
+        <div id="errorSection" class="error-section is-hidden">
+            <div class="card error-card">
+                <h2>❌ Error</h2>
+                <p class="error-message" id="errorMessage"></p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-ftr">
+        <div class="wrap">
+            <p class="f-brand"><strong>Docnaut</strong> &middot; Powered by Eaglessoft &middot; &copy; 2026</p>
+            <nav class="f-links" aria-label="Footer">
+                <a href="https://www.docnaut.com/about-us-docnaut/" target="_blank" rel="noopener noreferrer">About</a>
+                <a href="https://www.docnaut.com/contact-us-docnaut/" target="_blank" rel="noopener noreferrer">Contact</a>
+                <a href="https://eaglessoft.com/privacy-policy/" target="_blank" rel="noopener noreferrer">Privacy</a>
+            </nav>
+            <p class="f-tech">Built on <a href="https://github.com/phax/ph-redact" target="_blank" rel="noopener noreferrer">ph-redact</a> (Philip Helger) &middot; Source: <a href="https://github.com/eaglessoft/document-redact-service" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+        </div>
+    </footer>
+
+    <script>
+(function(){
+  var btn=document.querySelector(".theme-toggle"); if(!btn) return;
+  var mq=window.matchMedia("(prefers-color-scheme: dark)"), root=document.documentElement;
+  /* No stored choice means follow the OS, so read the attribute first and only
+     fall back to the media query - never stamp an attribute on load. */
+  function current(){return root.getAttribute("data-theme")||(mq.matches?"dark":"light");}
+  function sync(){
+    var dark=current()==="dark";
+    btn.setAttribute("aria-label",dark?"Switch to light theme":"Switch to dark theme");
+    btn.setAttribute("aria-pressed",String(dark));
+    /* keep the browser chrome on the theme actually showing, not on the OS one */
+    var c=dark?"#0e1526":"#f1f5fd",m=document.querySelectorAll('meta[name="theme-color"]');
+    for(var i=0;i<m.length;i++)m[i].setAttribute("content",c);
+  }
+  btn.addEventListener("click",function(){
+    var next=current()==="dark"?"light":"dark";
+    root.setAttribute("data-theme",next);
+    try{localStorage.setItem("dn-theme",next);}catch(e){}
+    sync();
+  });
+  if(mq.addEventListener)mq.addEventListener("change",sync);
+  sync();
+})();
+    </script>
+    <script defer src="app.js?v=1.0.2"></script>
+</body>
+</html>

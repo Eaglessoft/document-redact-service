@@ -1,0 +1,69 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: document-redact-service
+  labels:
+    app: document-redact-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: document-redact-service
+  template:
+    metadata:
+      labels:
+        app: document-redact-service
+    spec:
+      containers:
+        - name: document-redact-service
+          image: eaglessoftbv/document-redact-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: CONTEXT_PATH
+              value: "/"
+            - name: LOG_FORMAT
+              value: "json"
+            - name: LOG_LEVEL
+              value: "WARN"
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              # The JVM heap is a quarter of this; a 10 MB document needs about 200 MiB of heap.
+              memory: "1Gi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: document-redact-service
+  labels:
+    app: document-redact-service
+spec:
+  type: ClusterIP
+  selector:
+    app: document-redact-service
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
