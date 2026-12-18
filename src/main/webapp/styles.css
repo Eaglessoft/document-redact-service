@@ -1,0 +1,614 @@
+/* e-Document Anonymizer - the working surface.
+
+   tools-theme.css ships the palette, the page chrome and the type scale; it is
+   a verbatim copy shared with the other Docnaut tools and must never be edited
+   here. This file owns only what is specific to the anonymizer, built from the
+   same components as the validator's working surface: the method switch, the
+   drop zone, the code editor. The result panel and its copy control follow the
+   XSLT Transformer. */
+
+/* app.js drives every show/hide through this class. !important is what lets it
+   win against the display values the components carry. */
+.is-hidden {
+    display: none !important;
+}
+
+.tool-main {
+    padding-bottom: 8px;
+}
+
+/* The form fills the first screen; the result panel below it makes the document
+   taller, so the PAGE scrolls to it. */
+.upload-section {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    padding-top: clamp(14px, 2.6vh, 28px);
+}
+
+/* Stacked, because this is a sequence: give it a document, then anonymize. */
+#anonymizeForm {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1 1 auto;
+    gap: clamp(10px, 1.5vh, 16px);
+}
+
+/* The working surface shares the column the controls sit in, so the whole page
+   runs on one centre line: wide, but not edge to edge. */
+#fileUploadGroup,
+#pasteContentGroup {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 1040px;
+    margin-bottom: clamp(12px, 1.8vh, 20px);
+}
+
+/* Only the editor earns the leftover height; a drop zone does not get better by
+   being taller. In file mode the leftover collects below the form instead, so
+   the extra offset spends part of it above the controls. */
+#pasteContentGroup {
+    flex: 1 1 auto;
+}
+
+.upload-section:has(#fileUploadGroup:not(.is-hidden)) {
+    flex: 0 0 auto;
+    padding-top: clamp(20px, 9.5vh, 100px);
+}
+
+#submitBtn {
+    min-width: 200px;
+}
+
+@media (max-width: 900px) {
+    #submitBtn { width: 100%; }
+}
+
+/* The form centres the list as a whole; this centres each row once it wraps. */
+#anonymizeForm .meta {
+    justify-content: center;
+}
+
+.help-text {
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+/* ---------------- method switch ----------------
+   Two buttons, not tabs: this picks one of two ways to supply the document. The
+   active segment is a light accent tint, not a solid accent fill - the solid
+   accent stays reserved for the submit button, the page's actual primary action. */
+.input-method-selector {
+    display: flex;
+    gap: 8px;
+}
+
+.method-tab {
+    display: flex;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+}
+
+.method-tab input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.method-tab-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 0 16px;
+    line-height: 1;
+    border: 1px solid var(--line2);
+    border-radius: var(--radius-sm);
+    background: var(--ws-soft);
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.method-tab:hover .method-tab-content {
+    color: var(--fg);
+    border-color: var(--accent);
+}
+
+.method-tab.active .method-tab-content {
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+/* ---------------- drop zone ---------------- */
+.file-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+    min-height: 132px;
+    padding: 28px 20px;
+    border: 2px dashed var(--line2);
+    border-radius: var(--radius-sm);
+    background: var(--ws-recess);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.file-label:hover {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.file-label input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.file-icon {
+    font-size: 1.6rem;
+    line-height: 1;
+}
+
+.file-text {
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.file-label:hover .file-text,
+.file-text.has-file {
+    color: var(--accent);
+}
+
+.file-text.has-file {
+    font-weight: 600;
+}
+
+/* ---------------- editor ----------------
+   A highlight layer sits UNDER a transparent textarea: a textarea cannot colour
+   its own content, and this way needs neither an editor library nor a build
+   step. The wrapper takes the height that is left; the clamp floor keeps it
+   usable once the page scrolls. */
+.textarea-wrapper {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: clamp(140px, 22vh, 420px);
+    border: 2px solid var(--line2);
+    border-radius: var(--radius-sm);
+    background: var(--ws-code-bg);
+    overflow: hidden;
+    transition: border-color 0.3s;
+}
+
+.textarea-wrapper:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/* Font, size, line-height and vertical padding must match the editor exactly,
+   or the gutter drifts out of step with the lines it numbers. */
+.line-numbers {
+    min-width: 40px;
+    padding: 12px;
+    border-right: 1px solid var(--line2);
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    line-height: 1.55;
+    text-align: right;
+    white-space: pre;
+    user-select: none;
+    overflow: hidden;
+}
+
+.editor-surface {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-width: 0;
+}
+
+.paste-highlight,
+.paste-textarea {
+    padding: 12px 15px;
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    line-height: 1.55;
+    tab-size: 2;
+    white-space: pre;
+}
+
+/* Painted layer: never scrolls itself, app.js drives it from the textarea. */
+.paste-highlight {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    color: var(--ws-code-fg);
+}
+
+/* The glyphs come from the layer below; the textarea draws only the caret and
+   the selection. */
+.paste-textarea {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: transparent;
+    caret-color: var(--fg);
+    resize: none;
+    overflow: auto;
+}
+
+.paste-textarea::selection {
+    background: color-mix(in srgb, var(--accent) 35%, transparent);
+    color: inherit;
+}
+
+.paste-textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.paste-textarea::placeholder {
+    color: var(--muted);
+    opacity: 0.5;
+}
+
+/* ---------------- submit ----------------
+   .btn-primary itself is in tools-theme.css. Its disabled state here means NOT
+   READY (no document yet) rather than busy, so it reads as an outlined
+   placeholder instead of a dimmed button. */
+.btn-primary {
+    padding: 12px 26px;
+    font-size: 0.95rem;
+    gap: 10px;
+}
+
+.btn-primary:hover:not(:disabled) {
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.btn-primary:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.btn-primary:disabled {
+    background: transparent;
+    color: var(--muted2);
+    border: 1px dashed var(--line2);
+    opacity: 1;
+}
+
+.btn-loader {
+    line-height: 1;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* ---------------- result and error ---------------- */
+.result-section,
+.error-section {
+    margin-top: clamp(12px, 1.6vh, 20px);
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: clamp(14px, 2vh, 20px) clamp(18px, 2.2vw, 30px);
+    box-shadow: var(--ws-shadow);
+    margin-bottom: clamp(12px, 1.6vh, 20px);
+}
+
+.card h2 {
+    margin-bottom: 10px;
+    font-family: var(--font-display);
+    font-size: 1.06rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+}
+
+/* The XSLT Transformer's result panel: one header row with the title and the
+   actions, and the document right below it. As a column flexbox it also makes
+   Chrome print the whole document, not just the viewer's 70vh window. */
+.result-panel {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: clamp(12px, 1.6vh, 20px);
+    overflow: hidden;
+    background: var(--card);
+    border: 1px solid var(--line2);
+    border-radius: var(--radius);
+    box-shadow: var(--ws-shadow);
+}
+
+/* Wraps on a phone, so the actions drop below the title instead of squeezing it. */
+.panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 12px;
+    border-bottom: 1px solid var(--line2);
+}
+
+/* Styled as the XSLT Transformer's active "Result" tab, underline included. */
+.panel-title {
+    position: relative;
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: normal;
+}
+
+.panel-title::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -7px;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--accent);
+}
+
+.panel-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+/* The XSLT Transformer's panel button (its Upload XML). */
+.panel-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 14px;
+    border: 1px solid var(--line2);
+    border-radius: var(--radius-sm);
+    background: var(--ws-soft);
+    color: var(--fg);
+    font-family: var(--font);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.panel-button:hover {
+    background: var(--ws-soft-hi);
+    border-color: var(--accent);
+}
+
+.error-card {
+    border-left: 4px solid var(--ws-err);
+}
+
+.error-message {
+    padding: 10px 12px;
+    border-left: 4px solid var(--ws-err);
+    border-radius: var(--radius-sm);
+    background: var(--ws-err-bg);
+    color: var(--ws-err-fg);
+    font-size: 0.9rem;
+}
+
+/* The XSLT Transformer's result pane, capped: a whole document scrolls inside
+   the panel instead of making the page as long as the XML. Lines wrap, so
+   nothing scrolls sideways. The bottom corners follow the panel's inner curve,
+   so the panel does not cut the focus ring there. */
+.xml-viewer {
+    max-height: 70vh;
+    padding: 16px 18px 18px;
+    border-radius: 0 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px);
+    background: var(--ws-code-bg);
+    color: var(--ws-code-fg);
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    line-height: 1.55;
+    tab-size: 2;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* Drawn inward, like the paste editor's: the panel clips anything outside. */
+.xml-viewer:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+/* ---------------- copy button ----------------
+   The XSLT Transformer's copy control: same markup, icon and states. */
+.copy-button {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 auto;
+    border: 1px solid var(--line2);
+    border-radius: var(--radius-sm);
+    background: var(--ws-soft);
+    color: var(--muted);
+    box-shadow: var(--ws-shadow-sm);
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.copy-button:hover {
+    background: var(--card);
+    border-color: var(--accent);
+    color: var(--fg);
+    transform: translateY(-1px);
+}
+
+.copy-icon {
+    position: relative;
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    transition: opacity 0.16s ease;
+}
+
+/* The fill hides the rear square, so the two read as stacked sheets. */
+.copy-icon::before,
+.copy-icon::after {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-radius: 4px;
+    background: var(--card);
+}
+
+.copy-icon::before {
+    top: 2px;
+    left: 2px;
+    opacity: 0.7;
+}
+
+.copy-icon::after {
+    top: 6px;
+    left: 6px;
+}
+
+.copy-check {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 19px;
+    height: 19px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0.7);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+/* After :hover, so the pointer still resting on the button just after the click
+   does not repaint the confirmation. Success and failure need their own classes:
+   is-feedback shows the tooltip for both. */
+.copy-button.is-copied {
+    color: var(--ws-ok);
+    border-color: var(--ws-ok);
+    background: var(--ws-ok-bg);
+}
+
+.copy-button.is-copied .copy-icon {
+    opacity: 0;
+}
+
+.copy-button.is-copied .copy-check {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.copy-button.is-failed {
+    color: var(--ws-err);
+    border-color: var(--ws-err);
+    background: var(--ws-err-bg);
+}
+
+.copy-tooltip {
+    position: absolute;
+    left: 50%;
+    bottom: -38px;
+    z-index: 2;
+    padding: 6px 11px;
+    border-radius: var(--radius-sm);
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(8px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.copy-button:hover .copy-tooltip,
+.copy-button:focus-visible .copy-tooltip,
+.copy-button.is-feedback .copy-tooltip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* ---------------- XML syntax ----------------
+   The --x-* stops are in tools-theme.css, shared with the validator and the
+   transformer. */
+.x-tag { color: var(--x-tag); }
+.x-attr { color: var(--x-attr); }
+.x-val { color: var(--x-val); }
+.x-punc { color: var(--x-punc); }
+.x-comment { color: var(--x-comment); font-style: italic; }
+.x-meta { color: var(--x-meta); }
+
+/* ---------------- focus ----------------
+   Portal standard: a 3px accent outline, on :focus-visible only, so a mouse
+   click never paints a ring. */
+.method-tab:has(input:focus-visible) .method-tab-content,
+.file-label:has(input:focus-visible),
+.panel-button:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Drawn inward, as in the XSLT Transformer: in a one-row header an outward
+   ring touches the panel's top edge, and lifted on hover it gets clipped. */
+.copy-button:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+        transform: none;
+        box-shadow: none;
+    }
+
+    /* Kept out of the rule above, which would also drop its resting shadow. */
+    .copy-button:hover {
+        transform: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .card {
+        padding: 20px;
+    }
+}

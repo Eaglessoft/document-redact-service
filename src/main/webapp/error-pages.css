@@ -1,0 +1,153 @@
+/* 404 / 500 only.
+
+   The chrome (header, footer) comes from tools-theme.css exactly as on the main
+   page, so all this file owns is the hero card. Every colour goes through a
+   portal token, which is what makes these pages follow the theme the visitor
+   picked on any other Docnaut tool. */
+
+.error-page {
+  /* A wash of the accent behind the top of the card, over the page colour.
+     color-mix keeps it on --accent, so it inverts with the theme instead of
+     staying a fixed blue. */
+  background:
+    radial-gradient(1200px 300px at 50% -120px,
+      color-mix(in srgb, var(--accent) 20%, transparent), transparent 65%),
+    var(--bg);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.error-page-main {
+  flex: 1 0 auto;
+  max-width: 920px;
+  margin-top: clamp(16px, 3vh, 32px);
+  margin-bottom: clamp(20px, 4vh, 40px);
+}
+
+.error-hero {
+  background: var(--card);
+  border: 1px solid var(--line2);
+  border-radius: var(--radius);
+  box-shadow: var(--ws-shadow);
+  overflow: hidden;
+}
+
+/* The portal's own accent strip, same gradient and the same slow drift. */
+.error-hero-top {
+  height: 6px;
+  background: var(--spec);
+  background-size: 200% 100%;
+  animation: es-flow 11s linear infinite;
+}
+
+.error-hero-content {
+  padding: 34px 30px 30px 30px;
+}
+
+.error-code-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 78px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  background: var(--tint);
+  border: 1px solid var(--line2);
+}
+
+.error-title {
+  font-family: var(--font-display);
+  margin: 16px 0 10px 0;
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: var(--fg);
+  max-width: 22ch;
+}
+
+.error-description {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--muted);
+  line-height: 1.6;
+  max-width: 62ch;
+}
+
+.error-actions {
+  margin-top: 24px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.error-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  padding: 0 18px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.89rem;
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, filter 0.2s ease;
+}
+
+.error-btn:hover {
+  transform: translateY(-2px);
+}
+
+.error-btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* --accent behind --accent-fg is 6.04:1 in light and 8.31:1 in dark. */
+.error-btn-primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.error-btn-primary:hover {
+  filter: brightness(0.92);
+}
+
+.error-btn-secondary {
+  background: var(--card);
+  color: var(--fg);
+  border: 1px solid var(--line2);
+}
+
+.error-btn-secondary:hover {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+
+.error-help {
+  margin-top: 16px;
+  font-size: 0.85rem;
+  color: var(--muted2);
+}
+
+@media (max-width: 640px) {
+  .error-hero-content {
+    padding: 26px 20px 22px 20px;
+  }
+
+  .error-actions {
+    flex-direction: column;
+  }
+
+  .error-btn {
+    width: 100%;
+  }
+}

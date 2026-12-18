@@ -1,0 +1,13 @@
+version: "3.9"
+
+services:
+  document-redact-service:
+    image: eaglessoftbv/document-redact-service:latest
+    container_name: document-redact-service
+    ports:
+      - "8080:8080"
+    environment:
+      CONTEXT_PATH: "/"
+      LOG_FORMAT: "json"
+      LOG_LEVEL: "WARN"
+    restart: unless-stopped

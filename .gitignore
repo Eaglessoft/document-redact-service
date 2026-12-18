@@ -17,3 +17,7 @@ target/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Local sample documents: they may contain personal data
+/data/*
+!/data/.gitkeep
