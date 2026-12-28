@@ -102,6 +102,9 @@
         let highlightTimer;
         let lineCount = 0;
         let copyResetTimer;
+        // Numbers each submission, so only the latest one shows its result: a slower
+        // earlier request must not replace the result of the document sent after it.
+        let latestRequest = 0;
 
         function updateSubmit() {
             submitBtn.disabled = pasteMethod.checked ? !pasteContent.value.trim() : !fileInput.files.length;
@@ -186,6 +189,7 @@
         form.addEventListener('submit', async (event) => {
             event.preventDefault();
             const file = pasteMethod.checked ? null : fileInput.files[0];
+            const request = ++latestRequest;
 
             setLoading(true);
             resultSection.classList.add('is-hidden');
@@ -209,6 +213,9 @@
                     throw new Error('The service could not be reached. Check your connection and try again.');
                 });
                 const text = await response.text();
+                if (request !== latestRequest) {
+                    return;
+                }
 
                 if (!response.ok) {
                     // The service explains itself in plain text; anything else (a
@@ -226,11 +233,16 @@
                 resultXml.scrollTop = 0;
                 resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             } catch (error) {
+                if (request !== latestRequest) {
+                    return;
+                }
                 errorMessage.textContent = error.message;
                 errorSection.classList.remove('is-hidden');
                 errorSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             } finally {
-                setLoading(false);
+                if (request === latestRequest) {
+                    setLoading(false);
+                }
             }
         });
 

@@ -375,11 +375,20 @@
     background: var(--accent);
 }
 
+/* Wraps on a phone, so the note goes above the buttons instead of squeezing them. */
 .panel-actions {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     align-items: center;
     gap: 8px;
     margin-left: auto;
+}
+
+.panel-note {
+    color: var(--muted);
+    font-size: 0.8rem;
+    line-height: 1.35;
 }
 
 /* The XSLT Transformer's panel button (its Upload XML). */

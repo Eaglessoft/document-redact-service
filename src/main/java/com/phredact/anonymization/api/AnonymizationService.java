@@ -18,11 +18,12 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.w3c.dom.Document;
+import org.w3c.dom.Element;
 
-import com.helger.ddd.DocumentDetails;
-import com.helger.ddd.DocumentDetailsDeterminator;
+import com.helger.ddd.model.DDDSyntax;
 import com.helger.ddd.model.DDDSyntaxList;
-import com.helger.ddd.model.DDDValueProviderList;
+import com.helger.ddd.unwrap.DDDDocumentUnwrapperSBDH;
+import com.helger.ddd.unwrap.DDDDocumentUnwrapperXHE;
 import com.helger.xml.redact.EAnonymizationFormat;
 import com.helger.xml.redact.XMLAnonymizer;
 import com.helger.xml.sax.CollectingSAXErrorHandler;
@@ -46,14 +47,6 @@ public final class AnonymizationService extends HttpServlet
   private static final long serialVersionUID = 1L;
 
   private static final int MAX_DOCUMENT_SIZE = 10 * 1024 * 1024;
-
-  // XMLAnonymizer.detectFormat builds its DDD without the envelope unwrappers and so refuses SBDH
-  // and XHE wrapped documents. This one unwraps them; ph-redact copies the envelope unchanged.
-  // DDD's messages quote the document's root element name, so they are dropped.
-  private static final DocumentDetailsDeterminator DDD = new DocumentDetailsDeterminator (DDDSyntaxList.getDefaultSyntaxList (),
-                                                                                          DDDValueProviderList.getDefaultValueProviderList ()).addDefaultUnwrappers ()
-                                                                                                                                              .setInfoHdl (x -> {})
-                                                                                                                                              .setErrorHdl (x -> {});
 
   // Compiling a stylesheet is the expensive step and the compiled form is thread-safe, so each
   // format is compiled once, at startup (loadOnStartup), instead of on every request.
@@ -98,8 +91,7 @@ public final class AnonymizationService extends HttpServlet
         return;
       }
 
-      final DocumentDetails details = DDD.findDocumentDetails (document.getDocumentElement ());
-      final EAnonymizationFormat format = details == null ? null : EAnonymizationFormat.getFromDDDSyntaxIDOrNull (details.getSyntaxID ());
+      final EAnonymizationFormat format = findFormat (document.getDocumentElement ());
       if (format == null)
       {
         sendText (response, HttpServletResponse.SC_BAD_REQUEST, "Only UBL and CII documents can be anonymized.");
@@ -121,6 +113,27 @@ public final class AnonymizationService extends HttpServlet
     response.setContentType ("application/xml");
     response.setCharacterEncoding (StandardCharsets.UTF_8.name ());
     response.getWriter ().print (anonymized.toString ());
+  }
+
+  // Detects the format as DDD does: envelopes are unwrapped, then the root element is matched
+  // against DDD's syntax list. DDD's own findDocumentDetails is not used because it also runs XPath
+  // lookups this service does not need, and those exhaust the heap on a document with many distinct
+  // element names. XMLAnonymizer.detectFormat is not used because it refuses SBDH and XHE wrapped
+  // documents; ph-redact copies the envelope unchanged.
+  private static EAnonymizationFormat findFormat (final Element rootElement)
+  {
+    Element element = rootElement;
+    while (true)
+    {
+      Element inner = DDDDocumentUnwrapperSBDH.INSTANCE.unwrap (element);
+      if (inner == null)
+        inner = DDDDocumentUnwrapperXHE.INSTANCE.unwrap (element);
+      if (inner == null)
+        break;
+      element = inner;
+    }
+    final DDDSyntax syntax = DDDSyntaxList.getDefaultSyntaxList ().findMatchingSyntax (element);
+    return syntax == null ? null : EAnonymizationFormat.getFromDDDSyntaxIDOrNull (syntax.getID ());
   }
 
   private static void sendText (final HttpServletResponse response, final int status, final String message) throws IOException

@@ -16,8 +16,9 @@ spec:
     spec:
       containers:
         - name: document-redact-service
-          image: eaglessoftbv/document-redact-service:latest
-          imagePullPolicy: IfNotPresent
+          image: ghcr.io/eaglessoft/document-redact-service:latest
+          # latest moves with each release; IfNotPresent would keep a node's cached older image.
+          imagePullPolicy: Always
           ports:
             - name: http
               containerPort: 8080
