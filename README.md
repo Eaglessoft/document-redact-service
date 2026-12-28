@@ -35,7 +35,7 @@ These are left as they are, and that is accepted as ph-redact's output:
 
 - ph-redact replaces the elements its stylesheets list and does not search free text. Personal data written into a retained field, such as an item description, stays in the output.
 - Only the document types that DDD, ph-redact's type detection, recognises are accepted: the UBL 2 types DDD knows, and CII. A UBL DebitNote is not among them and is refused with `400`.
-- Type detection can run out of memory on a document with thousands of distinct element names: about 8,000 names in a 95 KB document exhaust a 256 MiB heap. The JDK's built-in XPath implementation, which DDD uses, needs memory that grows with the square of the number of names, so a larger heap does not fix it. The request's connection is dropped and the service keeps running.
+- A document with hundreds of thousands of distinct element names needs far more memory to transform than an ordinary document of the same size. In tests, a single document with 360,000 such names exhausted a 256 MiB heap, and two with 400,000 each, sent at once, exhausted a 512 MiB heap. Ordinary 10 MB invoices fit in both.
 
 ## Requirements
 

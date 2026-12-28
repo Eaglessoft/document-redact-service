@@ -38,13 +38,13 @@ Short summary of project structure and runtime flow.
 2. ph-redact's UBL and CII stylesheets are compiled once, at startup.
 3. UI is served from `/`.
 4. Client posts a document to `/anonymize`.
-5. DDD, the document type detection ph-redact itself uses, finds UBL or CII, unwrapping an SBDH or XHE envelope; `XMLAnonymizer.detectFormat` is not used because it does not unwrap.
+5. UBL or CII is detected with DDD, the type detection ph-redact itself uses: an SBDH or XHE envelope is unwrapped and the root element is matched against DDD's syntax list. `XMLAnonymizer.detectFormat` is not used because it does not unwrap, and DDD's `findDocumentDetails` is not used because its XPath lookups can exhaust the heap.
 6. ph-redact transforms the whole document, leaving an envelope unchanged, and the anonymized XML is returned.
 
 ## Privacy
 
 - The document is read into memory, transformed in memory and written back; there is no temporary file.
-- Nothing of the document is logged: XML parser and DDD messages, which can quote parts of it, are kept out of the log.
+- Nothing of the document is logged: XML parser messages, which can quote parts of it, are kept out of the log.
 
 ## Container Runtime Notes
 
